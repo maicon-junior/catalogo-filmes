@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Início')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<section class="palco">
+    <div class="palco-imagem" th:if="${destaque != null and (destaque.fundoUrl != null or destaque.posterUrl != null)}"
+         th:classappend="${destaque.fundoUrl == null} ? 'desfocado'"
+         th:style="'background-image: url(' + (${destaque.fundoUrl} ?: ${destaque.posterUrl}) + ')'"></div>
+    <div class="palco-conteudo" th:classappend="${destaque != null and destaque.posterUrl != null} ? 'ficha'">
+        <th:block th:if="${destaque}">
+            <a th:if="${destaque.posterUrl}" th:href="@{/titulos/{id}(id=${destaque.id})}" class="ficha-capa">
+                <img th:src="${destaque.posterUrl}" th:alt="'Capa de ' + ${destaque.nome}">
+            </a>
+            <div>
+                <p class="palco-chamada">Em cartaz no catálogo</p>
+                <h1 th:text="${destaque.nome}">Interestelar</h1>
+                <p class="palco-info">
+                    <span th:text="${destaque.tipo.descricao}"></span>
+                    <span th:if="${destaque.anoLancamento != null}" th:text="${destaque.anoLancamento}"></span>
+                    <span th:text="${destaque.generosTexto}"></span>
+                    <span class="nota" th:if="${destaque.mediaNotas != null}"
+                          th:text="'★ ' + ${#numbers.formatDecimal(destaque.mediaNotas, 1, 1, 'COMMA')}"></span>
+                </p>
+                <p class="palco-sinopse" th:text="${destaque.sinopse}"></p>
+                <div class="acoes">
+                    <a th:href="@{/titulos/{id}(id=${destaque.id})}" class="botao principal">Ver detalhes</a>
+                    <a th:href="@{/ia}" class="botao ia">Pedir uma recomendação</a>
+                </div>
+            </div>
+        </th:block>
+        <th:block th:unless="${destaque}">
+            <h1>Seu catálogo de filmes e séries</h1>
+            <p class="palco-sinopse">Cadastre filmes e séries, avalie o que assistiu e peça recomendações à IA.</p>
+            <div class="acoes">
+                <a th:href="@{/titulos/novo}" class="botao principal">Cadastrar título</a>
+            </div>
+        </th:block>
+    </div>
+</section>
+
+<main class="conteudo">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <ul class="numeros">
+        <li><a th:href="@{/titulos}"><strong th:text="${totalTitulos}">0</strong> filmes e séries</a></li>
+        <li><a th:href="@{/usuarios}"><strong th:text="${totalUsuarios}">0</strong> usuários</a></li>
+        <li><a th:href="@{/avaliacoes}"><strong th:text="${totalAvaliacoes}">0</strong> avaliações</a></li>
+    </ul>
+
+    <section class="fileira" th:unless="${#lists.isEmpty(melhores)}">
+        <div class="fileira-topo">
+            <h2>Mais bem avaliados</h2>
+            <a th:href="@{/titulos}">Ver catálogo completo</a>
+        </div>
+        <div class="trilho">
+            <th:block th:each="t : ${melhores}">
+                <a th:replace="~{fragments/cards :: titulo(${t})}"></a>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="fileira" th:unless="${#lists.isEmpty(recentes)}">
+        <div class="fileira-topo">
+            <h2>Adicionados recentemente</h2>
+            <a th:href="@{/titulos/novo}">Cadastrar título</a>
+        </div>
+        <div class="trilho">
+            <th:block th:each="t : ${recentes}">
+                <a th:replace="~{fragments/cards :: titulo(${t})}"></a>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="chamada-ia">
+        <div>
+            <h2>Não sabe o que assistir?</h2>
+            <p>Pergunte, por exemplo, quais filmes do catálogo são parecidos com Interestelar. A IA responde só com títulos cadastrados e pode levar em conta o histórico de um usuário.</p>
+        </div>
+        <a th:href="@{/ia}" class="botao ia">Abrir o assistente</a>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

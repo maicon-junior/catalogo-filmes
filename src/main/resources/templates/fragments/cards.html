@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<a th:fragment="titulo(t)" class="cartaz" th:href="@{/titulos/{id}(id=${t.id})}">
+    <div class="cartaz-capa" th:classappend="'cor' + ${t.id % 6}">
+        <img th:if="${t.posterUrl}" th:src="${t.posterUrl}" th:alt="'Capa de ' + ${t.nome}" loading="lazy">
+        <span th:unless="${t.posterUrl}" class="cartaz-sem-capa" th:text="${t.nome}"></span>
+        <span class="selo-nota" th:if="${t.mediaNotas != null}"
+              th:text="'★ ' + ${#numbers.formatDecimal(t.mediaNotas, 1, 1, 'COMMA')}"></span>
+    </div>
+    <strong th:text="${t.nome}"></strong>
+    <small>
+        <span th:text="${t.tipo.descricao}"></span>
+        <span th:if="${t.anoLancamento != null}" th:text="${t.anoLancamento}"></span>
+    </small>
+</a>
+
+<a th:fragment="recomendacao(r)" class="recomendacao" th:href="@{/titulos/{id}(id=${r.titulo.id})}">
+    <div class="recomendacao-capa" th:classappend="'cor' + ${r.titulo.id % 6}">
+        <img th:if="${r.titulo.posterUrl}" th:src="${r.titulo.posterUrl}" alt="" loading="lazy">
+    </div>
+    <div>
+        <strong th:text="${r.titulo.nome}"></strong>
+        <small th:text="${r.titulo.tipo.descricao} + ', ' + ${r.titulo.generosTexto}"></small>
+        <p th:text="${r.motivo}"></p>
+    </div>
+</a>
+
+</body>
+</html>

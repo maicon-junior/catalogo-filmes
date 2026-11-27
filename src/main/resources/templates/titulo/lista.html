@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Filmes e séries')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo">
+    <div class="titulo-pagina">
+        <h1>Filmes e séries</h1>
+        <div class="acoes">
+            <a th:href="@{/titulos/novo}" class="botao principal">Cadastrar título</a>
+        </div>
+    </div>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/titulos}" method="get" class="filtros">
+        <label>Nome
+            <input type="text" name="nome" th:value="${nome}" placeholder="Ex.: Interestelar">
+        </label>
+        <label>Gênero
+            <select name="generoId">
+                <option value="">Todos</option>
+                <option th:each="g : ${generos}" th:value="${g.id}" th:text="${g.nome}"
+                        th:selected="${g.id == generoId}"></option>
+            </select>
+        </label>
+        <label>Tipo
+            <select name="tipo">
+                <option value="">Todos</option>
+                <option th:each="tp : ${tipos}" th:value="${tp}" th:text="${tp.descricao}"
+                        th:selected="${tp == tipo}"></option>
+            </select>
+        </label>
+        <button type="submit" class="botao">Filtrar</button>
+    </form>
+
+    <p class="contagem" th:text="${#lists.size(titulos)} + ' título(s)'"></p>
+
+    <div class="grade-cartazes">
+        <th:block th:each="t : ${titulos}">
+            <a th:replace="~{fragments/cards :: titulo(${t})}"></a>
+        </th:block>
+    </div>
+
+    <div class="vazio" th:if="${#lists.isEmpty(titulos)}">
+        <p>Nenhum título encontrado com esses filtros.</p>
+        <a th:href="@{/titulos/novo}" class="botao">Cadastrar título</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

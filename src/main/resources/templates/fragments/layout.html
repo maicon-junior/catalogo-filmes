@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | CineCatálogo'">CineCatálogo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=Manrope:wght@400;500;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+    <script th:src="@{/js/selecao.js}" defer></script>
+    <script th:src="@{/js/ano.js}" defer></script>
+</head>
+
+<body>
+
+<header th:fragment="menu" class="topo">
+    <div class="topo-conteudo">
+        <a th:href="@{/}" class="logo">Cine<span>Catálogo</span></a>
+        <form th:action="@{/titulos}" method="get" class="busca-topo">
+            <input type="search" name="nome" placeholder="Buscar no catálogo" aria-label="Buscar no catálogo">
+        </form>
+        <nav>
+            <a th:href="@{/}" th:classappend="${menu == 'inicio'} ? 'ativo'">Início</a>
+            <a th:href="@{/titulos}" th:classappend="${menu == 'titulos'} ? 'ativo'">Filmes e séries</a>
+            <a th:href="@{/generos}" th:classappend="${menu == 'generos'} ? 'ativo'">Gêneros</a>
+            <a th:href="@{/usuarios}" th:classappend="${menu == 'usuarios'} ? 'ativo'">Usuários</a>
+            <a th:href="@{/avaliacoes}" th:classappend="${menu == 'avaliacoes'} ? 'ativo'">Avaliações</a>
+            <a th:href="@{/ia}" class="link-ia" th:classappend="${menu == 'ia'} ? 'ativo'">Assistente IA</a>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="mensagens">
+    <div class="alerta sucesso" th:if="${mensagem}" th:text="${mensagem}"></div>
+    <div class="alerta erro" th:if="${erro}" th:text="${erro}"></div>
+</div>
+
+<footer th:fragment="rodape" class="rodape">
+    <p>CineCatálogo - Spring MVC, Thymeleaf, Spring Data JPA e Spring AI</p>
+</footer>
+
+</body>
+</html>

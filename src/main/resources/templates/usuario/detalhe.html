@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${usuario.nome})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo">
+    <div class="titulo-pagina">
+        <div>
+            <h1 th:text="${usuario.nome}">Usuário</h1>
+            <p class="subtitulo" th:text="${usuario.email}"></p>
+        </div>
+        <a th:href="@{/avaliacoes/novo(usuarioId=${usuario.id})}" class="botao">Nova avaliação</a>
+    </div>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <section class="painel ia">
+        <h2>Recomendações para <span th:text="${usuario.nome}"></span></h2>
+        <p>A IA analisa as avaliações deste usuário e recomenda títulos do catálogo que ele ainda não conhece.</p>
+        <form th:action="@{/usuarios/{id}/recomendar(id=${usuario.id})}" method="post" class="carregando">
+            <button type="submit" class="botao ia">Recomendar com IA</button>
+        </form>
+
+        <div class="recomendacoes" th:if="${recomendacoes}">
+            <th:block th:each="r : ${recomendacoes}">
+                <a th:replace="~{fragments/cards :: recomendacao(${r})}"></a>
+            </th:block>
+        </div>
+    </section>
+
+    <section class="painel">
+        <h2>Avaliações</h2>
+        <p class="vazio" th:if="${#lists.isEmpty(avaliacoes)}">Este usuário ainda não avaliou nenhum título.</p>
+        <table th:unless="${#lists.isEmpty(avaliacoes)}">
+            <thead><tr><th>Título</th><th>Nota</th><th>Comentário</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${avaliacoes}">
+                <td><a th:href="@{/titulos/{id}(id=${a.titulo.id})}" th:text="${a.titulo.nome}"></a></td>
+                <td class="nota" th:text="'★ ' + ${a.nota}"></td>
+                <td th:text="${a.comentario}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+<script th:src="@{/js/carregando.js}"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${titulo.nome})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<section class="palco palco-titulo">
+    <div class="palco-imagem" th:if="${titulo.fundoUrl != null or titulo.posterUrl != null}"
+         th:classappend="${titulo.fundoUrl == null} ? 'desfocado'"
+         th:style="'background-image: url(' + (${titulo.fundoUrl} ?: ${titulo.posterUrl}) + ')'"></div>
+    <div class="palco-conteudo ficha">
+        <div class="ficha-capa" th:classappend="'cor' + ${titulo.id % 6}">
+            <img th:if="${titulo.posterUrl}" th:src="${titulo.posterUrl}" th:alt="'Capa de ' + ${titulo.nome}">
+            <span th:unless="${titulo.posterUrl}" class="cartaz-sem-capa" th:text="${titulo.nome}"></span>
+        </div>
+        <div class="ficha-info">
+            <h1 th:text="${titulo.nome}">Título</h1>
+            <p class="palco-info">
+                <span th:text="${titulo.tipo.descricao}"></span>
+                <span th:if="${titulo.anoLancamento != null}" th:text="${titulo.anoLancamento}"></span>
+                <span class="nota" th:text="${titulo.mediaNotas != null} ? '★ ' + ${#numbers.formatDecimal(titulo.mediaNotas, 1, 1, 'COMMA')} + ' de 5' : 'Sem avaliações'"></span>
+            </p>
+            <ul class="chips">
+                <li th:each="g : ${titulo.generos}">
+                    <a th:href="@{/titulos(generoId=${g.id})}" th:text="${g.nome}"></a>
+                </li>
+            </ul>
+            <p th:if="${titulo.direcao}" class="ficha-direcao">Direção / criação: <strong th:text="${titulo.direcao}"></strong></p>
+            <p class="palco-sinopse" th:text="${titulo.sinopse}"></p>
+            <div class="acoes">
+                <a th:href="@{/avaliacoes/novo(tituloId=${titulo.id})}" class="botao principal">Avaliar</a>
+                <a th:href="@{/titulos/{id}/editar(id=${titulo.id})}" class="botao">Editar</a>
+                <form th:action="@{/titulos/{id}/excluir(id=${titulo.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Excluir este título? As avaliações dele também serão excluídas.');">
+                    <button type="submit" class="botao perigo">Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="conteudo">
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <section class="painel ia">
+        <div class="painel-topo">
+            <div>
+                <h2>Parecidos com <span th:text="${titulo.nome}"></span></h2>
+                <p>A IA escolhe, entre os títulos do catálogo, os mais próximos deste.</p>
+            </div>
+            <form th:action="@{/titulos/{id}/parecidos(id=${titulo.id})}" method="post" class="carregando">
+                <button type="submit" class="botao ia">Buscar parecidos com IA</button>
+            </form>
+        </div>
+
+        <div class="recomendacoes" th:if="${parecidos}">
+            <th:block th:each="r : ${parecidos}">
+                <a th:replace="~{fragments/cards :: recomendacao(${r})}"></a>
+            </th:block>
+        </div>
+        <p class="vazio" th:if="${parecidos != null and #lists.isEmpty(parecidos)}">A IA não encontrou títulos parecidos no catálogo.</p>
+    </section>
+
+    <section class="painel">
+        <div class="painel-topo">
+            <h2>Avaliações</h2>
+            <a th:href="@{/avaliacoes/novo(tituloId=${titulo.id})}" class="botao pequeno">Escrever avaliação</a>
+        </div>
+        <p class="vazio" th:if="${#lists.isEmpty(avaliacoes)}">Ninguém avaliou este título ainda.</p>
+        <ul class="comentarios" th:unless="${#lists.isEmpty(avaliacoes)}">
+            <li th:each="a : ${avaliacoes}">
+                <div class="comentario-topo">
+                    <a th:href="@{/usuarios/{id}(id=${a.usuario.id})}" th:text="${a.usuario.nome}"></a>
+                    <span class="nota" th:text="${#strings.repeat('★', a.nota)}"></span>
+                    <time th:text="${#temporals.format(a.data, 'dd/MM/yyyy')}"></time>
+                </div>
+                <p th:if="${a.comentario}" th:text="${a.comentario}"></p>
+            </li>
+        </ul>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+<script th:src="@{/js/carregando.js}"></script>
+</body>
+</html>

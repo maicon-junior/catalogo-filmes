@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gêneros')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo">
+    <div class="titulo-pagina">
+        <h1>Gêneros</h1>
+        <a th:href="@{/generos/novo}" class="botao principal">Cadastrar gênero</a>
+    </div>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <table>
+        <thead>
+        <tr><th>Nome</th><th class="col-acoes">Ações</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="g : ${generos}">
+            <td th:text="${g.nome}"></td>
+            <td class="col-acoes">
+                <a th:href="@{/generos/{id}/editar(id=${g.id})}" class="botao pequeno">Editar</a>
+                <form th:action="@{/generos/{id}/excluir(id=${g.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Excluir este gênero?');">
+                    <button type="submit" class="botao pequeno perigo">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(generos)}"><td colspan="2" class="vazio">Nenhum gênero cadastrado.</td></tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

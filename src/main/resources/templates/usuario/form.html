@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuário')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo estreito">
+    <h1 th:text="${usuario.id == null} ? 'Cadastrar usuário' : 'Editar usuário'">Usuário</h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/usuarios/salvar}" th:object="${usuario}" method="post" class="formulario">
+        <input type="hidden" th:field="*{id}">
+        <label>Nome *
+            <input type="text" th:field="*{nome}" maxlength="100" required>
+        </label>
+        <label>E-mail *
+            <input type="email" th:field="*{email}" maxlength="120" required>
+        </label>
+        <div class="acoes">
+            <a th:href="@{/usuarios}" class="botao">Cancelar</a>
+            <button type="submit" class="botao principal">Salvar</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Assistente IA')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo">
+    <h1>Assistente IA</h1>
+    <p class="subtitulo">As respostas usam somente os filmes e séries cadastrados no catálogo.</p>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <section class="painel ia">
+        <h2>Pergunte sobre o catálogo</h2>
+        <form th:action="@{/ia/perguntar}" method="post" class="formulario carregando">
+            <label>Pergunta *
+                <textarea name="pergunta" rows="3" required
+                          placeholder="Ex.: Quais filmes do catálogo são parecidos com Interestelar?"
+                          th:text="${pergunta}"></textarea>
+            </label>
+            <label>Considerar o histórico de (opcional)
+                <select name="usuarioId">
+                    <option value="">Ninguém</option>
+                    <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nome}"
+                            th:selected="${u.id == usuarioPergunta}"></option>
+                </select>
+            </label>
+            <div class="sugestoes">
+                <button type="button" class="sugestao">Quais filmes do catálogo são parecidos com Interestelar?</button>
+                <button type="button" class="sugestao">Indique uma série de suspense para maratonar.</button>
+                <button type="button" class="sugestao">O que assistir com crianças?</button>
+            </div>
+            <div class="acoes">
+                <button type="submit" class="botao ia">Perguntar à IA</button>
+            </div>
+        </form>
+
+        <div class="resposta" th:if="${resposta}">
+            <h3>Resposta</h3>
+            <p th:text="${resposta}"></p>
+        </div>
+    </section>
+
+    <section class="painel ia">
+        <h2>Recomendações pelo histórico</h2>
+        <form th:action="@{/ia/recomendar}" method="post" class="filtros carregando">
+            <label>Usuário
+                <select name="usuarioId" required>
+                    <option value="">Selecione</option>
+                    <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nome}"
+                            th:selected="${u.id == usuarioRecomendacao}"></option>
+                </select>
+            </label>
+            <button type="submit" class="botao ia">Recomendar</button>
+        </form>
+
+        <div th:if="${recomendacoes}">
+            <h3>Para <span th:text="${usuarioSelecionado.nome}"></span></h3>
+            <div class="recomendacoes">
+                <th:block th:each="r : ${recomendacoes}">
+                <a th:replace="~{fragments/cards :: recomendacao(${r})}"></a>
+            </th:block>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+<script th:src="@{/js/carregando.js}"></script>
+</body>
+</html>

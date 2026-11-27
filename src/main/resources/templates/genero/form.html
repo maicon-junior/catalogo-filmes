@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Gênero')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo estreito">
+    <h1 th:text="${genero.id == null} ? 'Cadastrar gênero' : 'Editar gênero'">Gênero</h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/generos/salvar}" th:object="${genero}" method="post" class="formulario">
+        <input type="hidden" th:field="*{id}">
+        <label>Nome *
+            <input type="text" th:field="*{nome}" maxlength="60" required>
+        </label>
+        <div class="acoes">
+            <a th:href="@{/generos}" class="botao">Cancelar</a>
+            <button type="submit" class="botao principal">Salvar</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

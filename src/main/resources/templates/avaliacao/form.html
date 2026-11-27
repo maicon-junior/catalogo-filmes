@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Avaliação')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo estreito">
+    <h1 th:text="${avaliacao.id == null} ? 'Nova avaliação' : 'Editar avaliação'">Avaliação</h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/avaliacoes/salvar}" th:object="${avaliacao}" method="post" class="formulario">
+        <input type="hidden" th:field="*{id}">
+
+        <label>Usuário *
+            <select name="usuarioId" required>
+                <option value="">Selecione</option>
+                <option th:each="u : ${usuarios}" th:value="${u.id}" th:text="${u.nome}"
+                        th:selected="${u.id == usuarioId}"></option>
+            </select>
+        </label>
+
+        <label>Filme ou série *
+            <select name="tituloId" required>
+                <option value="">Selecione</option>
+                <option th:each="t : ${titulos}" th:value="${t.id}" th:text="${t.nome}"
+                        th:selected="${t.id == tituloId}"></option>
+            </select>
+        </label>
+
+        <label>Nota *
+            <select th:field="*{nota}" required>
+                <option value="">Selecione</option>
+                <option value="5">★★★★★ (5) Excelente</option>
+                <option value="4">★★★★ (4) Muito bom</option>
+                <option value="3">★★★ (3) Bom</option>
+                <option value="2">★★ (2) Fraco</option>
+                <option value="1">★ (1) Ruim</option>
+            </select>
+        </label>
+
+        <label>Comentário
+            <textarea th:field="*{comentario}" rows="3" maxlength="500"></textarea>
+        </label>
+
+        <div class="acoes">
+            <a th:href="@{/avaliacoes}" class="botao">Cancelar</a>
+            <button type="submit" class="botao principal">Salvar</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

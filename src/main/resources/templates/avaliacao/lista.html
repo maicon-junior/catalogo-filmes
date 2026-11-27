@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Avaliações')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo">
+    <div class="titulo-pagina">
+        <h1>Avaliações</h1>
+        <a th:href="@{/avaliacoes/novo}" class="botao principal">Nova avaliação</a>
+    </div>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <table>
+        <thead>
+        <tr><th>Título</th><th>Usuário</th><th>Nota</th><th>Comentário</th><th>Data</th><th class="col-acoes">Ações</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="a : ${avaliacoes}">
+            <td><a th:href="@{/titulos/{id}(id=${a.titulo.id})}" th:text="${a.titulo.nome}"></a></td>
+            <td><a th:href="@{/usuarios/{id}(id=${a.usuario.id})}" th:text="${a.usuario.nome}"></a></td>
+            <td class="nota" th:text="'★ ' + ${a.nota}"></td>
+            <td th:text="${a.comentario}"></td>
+            <td th:text="${#temporals.format(a.data, 'dd/MM/yyyy')}"></td>
+            <td class="col-acoes">
+                <a th:href="@{/avaliacoes/{id}/editar(id=${a.id})}" class="botao pequeno">Editar</a>
+                <form th:action="@{/avaliacoes/{id}/excluir(id=${a.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Excluir esta avaliação?');">
+                    <button type="submit" class="botao pequeno perigo">Excluir</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(avaliacoes)}"><td colspan="6" class="vazio">Nenhuma avaliação cadastrada.</td></tr>
+        </tbody>
+    </table>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

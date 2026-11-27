@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Título')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="conteudo estreito">
+    <h1 th:text="${titulo.id == null} ? 'Cadastrar filme ou série' : 'Editar ' + ${titulo.nome}">Título</h1>
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <form th:action="@{/titulos/salvar}" th:object="${titulo}" method="post" class="formulario">
+        <input type="hidden" th:field="*{id}">
+
+        <label>Nome *
+            <input type="text" th:field="*{nome}" maxlength="150" required>
+        </label>
+
+        <div class="grade">
+            <label>Tipo *
+                <select th:field="*{tipo}" required>
+                    <option value="">Selecione</option>
+                    <option th:each="tp : ${tipos}" th:value="${tp}" th:text="${tp.descricao}"></option>
+                </select>
+            </label>
+            <label>Ano de lançamento
+                <input type="text" th:field="*{anoLancamento}" data-ano inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Ex.: 2014" title="Informe o ano com 4 números">
+            </label>
+        </div>
+
+        <label>Direção / criação
+            <input type="text" th:field="*{direcao}" maxlength="120">
+        </label>
+
+        <label>Sinopse
+            <textarea th:field="*{sinopse}" rows="4" maxlength="2000"></textarea>
+        </label>
+
+        <fieldset>
+            <legend>Gêneros * <small>clique para marcar um ou mais</small></legend>
+            <div class="opcoes">
+                <label class="opcao" th:each="g : ${generos}">
+                    <input type="checkbox" name="generoIds" th:value="${g.id}"
+                           th:checked="${#lists.contains(generoIds, g.id)}">
+                    <span th:text="${g.nome}"></span>
+                </label>
+            </div>
+        </fieldset>
+
+        <input type="hidden" th:field="*{posterUrl}">
+        <input type="hidden" th:field="*{fundoUrl}">
+        <div class="aviso">
+            <img th:if="${titulo.posterUrl}" th:src="${titulo.posterUrl}" alt="">
+            <div>
+                <strong>Capa e imagem de fundo</strong>
+                As imagens dos títulos serão adicionadas posteriormente pela equipe de desenvolvimento.
+            </div>
+        </div>
+
+        <div class="acoes">
+            <a th:href="@{/titulos}" class="botao">Cancelar</a>
+            <button type="submit" class="botao principal">Salvar</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>
